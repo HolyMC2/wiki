@@ -1,3 +1,10 @@
 # Changelog
 
 Newest entry first. An entry says what changed and why, the lane, and any migration or rollback step.
+
+## The search index file is not opened for every document saved (lane salida-corta)
+
+- **Why:** Frappe's `on_update` hook asks each search class whether its index exists before it looks at the document's type. Each answer opened `wiki_search.db`, set four pragmas and ran two queries; a counter sale saves 16 documents and two classes answer (wiki's and wiki_press's), about 23 ms on the lab and 40 on production's hardware.
+- **Change:** `WikiSQLiteSearch.index_exists` remembers a yes while the file has the same device, inode and time. A rebuild, a write or a deletion makes it look again; a no is never kept. `WikiPressSearch` inherits it.
+- **Tests:** `test_index_exists_answers_as_frappe_does_and_opens_the_file_once`. Migration: none. Rollback: revert.
+

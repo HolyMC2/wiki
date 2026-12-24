@@ -1925,6 +1925,45 @@ class TestSearchPublishGating(WikiDocumentTestBase):
 		search.build_index()
 		return search
 
+	def test_index_exists_answers_as_frappe_does_and_opens_the_file_once(self):
+		from frappe.search.sqlite_search import SQLiteSearch
+
+		from wiki.frappe_wiki.doctype.wiki_document.wiki_sqlite_search import WikiSQLiteSearch
+
+		opened = []
+		connect = SQLiteSearch._get_connection
+
+		def counted(search, *args, **kwargs):
+			opened.append(search.db_path)
+			return connect(search, *args, **kwargs)
+
+		def asks():
+			opened.clear()
+			with patch.object(SQLiteSearch, "_get_connection", counted):
+				answers = {WikiSQLiteSearch().index_exists() for _ in range(5)}
+				times = len(opened)
+			self.assertEqual(answers, {SQLiteSearch.index_exists(WikiSQLiteSearch())})
+			return times
+
+		search = self._build_index()
+		self.assertLessEqual(asks(), 2, "a write settles the file's time once")
+		self.assertEqual(asks(), 0)
+
+		page = create_test_wiki_document(self, "Index Probe", content="indexprobe_searchterm")
+		asks()
+		self.assertIn(
+			page.name, [r["name"] for r in WikiSQLiteSearch().search("indexprobe_searchterm")["results"]]
+		)
+
+		search.drop_index()
+		self.assertEqual(asks(), 0, "a deleted file is seen without opening anything")
+		with open(search.db_path, "wb"):
+			pass
+		self.assertEqual(asks(), 5, "an index half built is asked for again each time")
+		self._build_index()
+		asks()
+		self.assertTrue(WikiSQLiteSearch().index_exists())
+
 	def test_search_hides_docs_in_unpublished_space(self):
 		from wiki.frappe_wiki.doctype.wiki_document.search import search as wiki_search
 

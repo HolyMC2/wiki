@@ -1,8 +1,12 @@
+import os
 import re
 from typing import ClassVar
 
 import frappe
 from frappe.search.sqlite_search import SQLiteSearch
+
+# Index files where the search table was found: full path (each site has its own) → the file it was found in.
+_found: dict[str, tuple] = {}
 
 
 class WikiSQLiteSearch(SQLiteSearch):
@@ -27,6 +31,25 @@ class WikiSQLiteSearch(SQLiteSearch):
 			"filters": {"is_published": 1, "is_group": 0, "is_external_link": 0},
 		}
 	}
+
+	def index_exists(self):
+		"""Whether the index is there, without opening its file again while the file is the same.
+
+		Frappe asks this for every document any app saves, before it looks at the document's type. A rebuild
+		replaces the file and a write changes its time, so either one makes it look again. Only a yes is kept.
+		"""
+		try:
+			file = os.stat(self.db_path)
+		except OSError:
+			return False
+		path, seen = os.path.abspath(self.db_path), (file.st_dev, file.st_ino, file.st_mtime_ns)
+		if _found.get(path) == seen:
+			return True
+		_found.pop(path, None)
+		if not super().index_exists():
+			return False
+		_found[path] = seen
+		return True
 
 	def get_search_filters(self):
 		"""Permission-based filtering - only return published documents"""
