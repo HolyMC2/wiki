@@ -26,12 +26,16 @@ export default defineConfig({
 		outDir: '../wiki/public/frontend',
 		emptyOutDir: true,
 		target: 'es2015',
+		cssMinify: 'esbuild',
 		sourcemap: true,
 	},
 	resolve: {
 		alias: {
-			'@': path.resolve(__dirname, 'src'),
-			'tailwind.config.js': path.resolve(__dirname, 'tailwind.config.js'),
+			'@': path.resolve(import.meta.dirname, 'src'),
+			'tailwind.config.js': path.resolve(
+				import.meta.dirname,
+				'tailwind.config.js',
+			),
 		},
 	},
 	optimizeDeps: {
