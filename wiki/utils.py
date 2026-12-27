@@ -3,9 +3,7 @@ from frappe.core.doctype.file.utils import get_content_hash
 
 
 def get_tailwindcss_hash():
-	tailwindcss_path = frappe.get_app_path("wiki", "public/css/tailwind.css")
-	content = open(tailwindcss_path).read()
-	return get_content_hash(content)
+	return get_asset_hash("public/css/tailwind.css")
 
 
 def get_asset_hash(path: str) -> str:
