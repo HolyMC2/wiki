@@ -20,6 +20,8 @@ import {
 } from 'frappe-ui';
 
 import './index.css';
+import './styles/premium.css';
+import { installWikiPremiumUx } from './utils/premiumUx';
 import './wiki-editor-content.css';
 
 const globalComponents = {
@@ -34,6 +36,8 @@ const globalComponents = {
 const app = createApp(App);
 
 setConfig('resourceFetcher', frappeRequest);
+
+installWikiPremiumUx(router);
 
 app.use(pinia);
 app.use(router);

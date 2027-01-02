@@ -2,6 +2,7 @@
 import { FrappeUIProvider, setConfig, toast } from 'frappe-ui';
 import { onBeforeUnmount, onMounted } from 'vue';
 import MainLayout from './layouts/MainLayout.vue';
+import RouteProgressBar from './components/RouteProgressBar.vue';
 import { useSocket } from './socket';
 
 setConfig('systemTimezone', window.timezone?.system || null);
@@ -24,6 +25,7 @@ onBeforeUnmount(() => {
 
 <template>
 	<FrappeUIProvider>
+		<RouteProgressBar />
 		<MainLayout>
 			<router-view />
 		</MainLayout>

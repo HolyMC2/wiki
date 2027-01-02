@@ -2,6 +2,11 @@
 
 Newest entry first. An entry says what changed and why, the lane, and any migration or rollback step.
 
+## Premium micro-interactions, glassmorphism backdrops, and route progress bar (lane wiki-premium-ux)
+
+- **Why:** align Wiki with Muelle's tactile interaction and polish system while keeping reka-ui's synchronous dialog unmount contract intact.
+- **Change:** added `frontend/src/styles/premium.css`, `frontend/src/utils/premiumUx.js`, and `RouteProgressBar.vue` for spring button presses (`scale(0.96)`), validation head-shake, static blurred modal backdrops, staggered list entrances, dark-mode spotlight glows, slim top route progress bar, skeleton shimmer, and mobile switch haptics — all honoring `prefers-reduced-motion`. Migration: none. Rollback: revert.
+
 ## A public page opens without its stylesheet (lane wiki-sin-estilos)
 
 - **Why:** the page read `tailwind.css` for its cache key, so an app without a build answered 500 on every public page, and four site tests failed for it.
